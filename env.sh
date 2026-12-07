@@ -34,11 +34,6 @@ FFMPEG_CHR_ROOT="$(cd "$(dirname "$_ffchr_self")" && pwd)"
 export FFMPEG_CHR_ROOT
 export FFMPEG_SRC="$FFMPEG_CHR_ROOT"   # chromium ffmpeg fork source root
 
-# --- pick a sensible default compiler (clang matches the runtimes best) ----
-_ffchr_cc() {
-    command -v clang 2>/dev/null || command -v cc 2>/dev/null || command -v gcc 2>/dev/null || echo cc
-}
-
 ffbuild_list() {
     local b
     for b in "$FFMPEG_CHR_ROOT"/pre_builts/*/; do
@@ -83,7 +78,8 @@ ffbuild_use() {
     export FFMPEG_LIBS="-L$FFMPEG_LIB -lavformat -lavcodec -lavutil -lm -pthread"
     export PKG_CONFIG_PATH="$FFMPEG_LIB/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
     export PATH="$prefix/bin:$_newpath"
-    export FFBUILD_CC="$(_ffchr_cc)"
+    # compiler for ffpoc: clang matches the runtimes best, cc/gcc work too
+    export FFBUILD_CC="$(command -v clang 2>/dev/null || command -v cc 2>/dev/null || command -v gcc 2>/dev/null || echo cc)"
 
     # sanitizer / debug behavior for harnesses, mirroring how each runtime
     # itself was compiled by the heicfast/build workflow
@@ -134,4 +130,3 @@ case "${1:-}" in
     "")   ffbuild_use asan-ubsan ;;
     *)    ffbuild_use "$1" || return 1 ;;
 esac
-unset -f _ffchr_cc
