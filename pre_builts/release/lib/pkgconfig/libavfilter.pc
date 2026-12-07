@@ -1,0 +1,14 @@
+prefix=/__w/build/build/ffmpeg/../out/release
+exec_prefix=${prefix}
+libdir=/__w/build/build/ffmpeg/../out/release/lib
+includedir=/__w/build/build/ffmpeg/../out/release/include
+
+Name: libavfilter
+Description: FFmpeg audio/video filtering library
+Version: 12.5.100
+Requires: libswresample >= 7.3.101, libavutil >= 61.10.100
+Requires.private: 
+Conflicts:
+Libs: -L${libdir}  -lavfilter -pthread -lm -latomic
+Libs.private: 
+Cflags: -I${includedir}

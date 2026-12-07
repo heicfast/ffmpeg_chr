@@ -6,10 +6,33 @@ with **full git history** (128,550 commits: all of upstream FFmpeg plus every
 Chromium-specific patch). This is the *exact* ffmpeg source that ships inside
 every Chromium / Chrome build (`third_party/ffmpeg` of `chromium/src`).
 
-It is paired with prebuilt test runtimes from
-[heicfast/build](https://github.com/heicfast/build) (workflow *"Build FFmpeg
-Security Runtimes"*), which compile this same source with **chromium's exact
-published build configuration** (see below).
+It carries **prebuilt test runtimes in `pre_builts/`** (built by the
+[heicfast/build](https://github.com/heicfast/build) workflow *"Build FFmpeg
+Security Runtimes"*), compiled from this exact source revision with
+**chromium's exact published build configuration** - so one clone gives you
+both the code to analyze and the instrumented builds to replay PoCs on.
+
+## Quick start (one repo: analyze + craft + test)
+
+```bash
+git clone https://github.com/heicfast/ffmpeg_chr.git
+cd ffmpeg_chr
+source env.sh                    # runtime asan-ubsan active; ffmpeg/ffprobe on PATH
+
+# replay a PoC - seekable, and Chrome-streaming (non-seekable) paths:
+ffmpeg -v trace -i poc.mp4 -f null -
+cat poc.mp4 | ffmpeg -v trace -i pipe:0 -f null -
+
+# link your own PoC harness against the same instrumented static libraries:
+ffpoc /tmp/poc harness/demux_decode.c    # or: make -C harness check-all
+/tmp/poc poc.mp4
+```
+
+Static-analysis target = this tree (`libavformat/`, `libavcodec/`,
+`libavutil/`). Runtimes = `pre_builts/{release,asan-ubsan,ubsan-strict}/`
+with full headers, static libs, CLIs and per-build config proof - see
+`pre_builts/README.md` for the build matrix, requirements (glibc >= 2.41
+or the provided `Dockerfile`) and the harness API.
 
 ## Research pipeline (what this repo is for)
 
@@ -20,13 +43,16 @@ published build configuration** (see below).
    triage signal (e.g. an 8-year-old write-before-validate pattern).
 2. **Craft a PoC** media file for the code path you found
    (MP4/mov, matroska/webm, ogg, wav, flac, mp3, ADTS aac).
-3. **Triage on the heicfast/build runtimes** - prebuilt
-   `release` / `asan-ubsan` / `ubsan-strict` archives built from this exact
-   revision with chromium's shipped config, on glibc 2.41. They ship
-   `ffmpeg`/`ffprobe` CLIs as PoC drivers, including non-seekable replay
-   (`cat poc.mp4 | ./bin/ffmpeg -v trace -i pipe:0 -f null -`) which mirrors
-   Chrome's streaming AVIO path (`seekable=0`).
-   Each archive records its exact source revision in `build-info/FFMPEG_COMMIT.txt`.
+3. **Triage on the `pre_builts/` runtimes** - `release` / `asan-ubsan` /
+   `ubsan-strict`, built from this exact revision with chromium's shipped
+   config on glibc 2.41 (ubuntu:25.04). They ship `ffmpeg`/`ffprobe` CLIs as
+   PoC drivers, including non-seekable replay
+   (`cat poc.mp4 | ffmpeg -v trace -i pipe:0 -f null -` after `source env.sh`)
+   which mirrors Chrome's streaming AVIO path (`seekable=0`), and static
+   libraries with headers for linking your own harness
+   (`ffpoc` / `make -C harness`, reference examples included).
+   Each runtime records its exact source revision in
+   `build-info/FFMPEG_COMMIT.txt`.
 4. **Confirm on a full chromium ASan build** (`is_asan=true`) - the final
    authority for browser reachability, since Chrome adds its own AVIO feeding,
    threading and PartitionAlloc on top.
@@ -45,10 +71,10 @@ Chrome's shipped set (Chrome branding, linux/x64, at this pin):
 
 | Kind | Enabled set |
 | --- | --- |
-| Libraries | avutil, avcodec, avformat |
+| Libraries | avutil, avcodec, avformat (the PoC-driving CLIs additionally pull in avfilter + swresample - harness-only, behind decode) |
 | Demuxers | ogg, matroska, wav, flac, mp3, mov, aac |
 | Decoders | aac, h264 |
-| Parsers | vp9, aac, h264 |
+| Parsers | aac, flac, h264, mpegaudio, vp9 |
 
 (Chromium OSS builds - `chromium/config/Chromium/...` - drop the proprietary
 decoders; Chrome branding is the superset and what ships to users.)
@@ -80,9 +106,11 @@ reachability path (moov-before-mdat, `seekable=0`).
 ## Branches
 
 * **`main`** - the ffmpeg revision pinned by `chromium/src` main `DEPS`
-  (`ffmpeg_revision`) **plus this documentation**. This matches the revision
-  the heicfast/build CI runtimes are built from (each artifact's
-  `build-info/FFMPEG_COMMIT.txt` is the ground truth).
+  (`ffmpeg_revision`) **plus this documentation and the `pre_builts/`
+  runtimes** built from that same pin (each runtime's
+  `build-info/FFMPEG_COMMIT.txt` is the ground truth). Note: with the
+  committed runtimes the repo is ~0.6 GB to clone - that is the price of
+  one-clone self-containment.
 * **`chromium-fork-master`** - the true tip of chromium's ffmpeg fork (what
   chromium rolls next); full faithful mirror including history.
 * Upstream also carries `sushi-*` roll branches (not mirrored; they are

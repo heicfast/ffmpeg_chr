@@ -26,6 +26,26 @@ copy of exactly what ships in Chromium.
   (`git log main` shows them; the parent of the first doc commit is the pin).
 - Mirrored / documented: 2026-12-07.
 
+## Prebuilt runtimes (`pre_builts/`)
+
+- Built by: heicfast/build workflow *"Build FFmpeg Security Runtimes"*,
+  run [47816490718](https://github.com/heicfast/build/actions/runs/47816490718)
+  (2026-12-07).
+- Source: exactly this repository's pin,
+  `6c7ee778ffcc6c587806677d7d6b7e1c901409d9` (verified per build:
+  `pre_builts/*/build-info/FFMPEG_COMMIT.txt`).
+- Configuration: chromium's published `Chrome/linux/x64` configure line,
+  replayed verbatim; component parity machine-verified against
+  `chromium/config/Chrome/linux/x64/` - the only additions are the
+  PoC-driving CLIs and their hard dependencies, which sit after
+  demux/parse/decode. Proof per build:
+  `pre_builts/*/build-info/CHROMIUM_CONFIG_INFO.txt`.
+- Platform: `ubuntu:25.04` container (glibc 2.41), clang 20.1.2, x86-64,
+  static libraries. Variants: `release`, `asan-ubsan`, `ubsan-strict`
+  (matrix and usage: `pre_builts/README.md`).
+- Integrity: `pre_builts/SHA256SUMS.txt` (workflow artifact checksums +
+  sha256 of every committed binary/library).
+
 ## Notable included fixes (do not re-report)
 
 - `ae11d2ba5c835b822a61d6a99eeb853ca30d41d8` - "Prevent invalid value being
@@ -41,7 +61,10 @@ git fetch https://chromium.googlesource.com/chromium/third_party/ffmpeg master
 curl -s "https://chromium.googlesource.com/chromium/src/+/refs/heads/main/DEPS?format=TEXT" \
   | base64 -d | grep ffmpeg_revision
 # rebase/reset the doc commits in main onto that revision, update this file,
-# then push. Also re-run the heicfast/build workflow so the runtimes match.
+# then push. Also re-run the heicfast/build workflow so the runtimes match
+# (dispatch it with ffmpeg_ref=<new pin> to keep source and pre_builts in
+# lockstep), download the three artifacts, and replace pre_builts/ +
+# SHA256SUMS.txt with the new runtimes.
 ```
 
 The heicfast/build artifacts always record the revision they were built from

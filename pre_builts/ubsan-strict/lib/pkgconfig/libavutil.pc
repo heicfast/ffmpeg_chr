@@ -1,0 +1,14 @@
+prefix=/__w/build/build/ffmpeg/../out/ubsan-strict
+exec_prefix=${prefix}
+libdir=/__w/build/build/ffmpeg/../out/ubsan-strict/lib
+includedir=/__w/build/build/ffmpeg/../out/ubsan-strict/include
+
+Name: libavutil
+Description: FFmpeg utility library
+Version: 61.10.100
+Requires: 
+Requires.private: 
+Conflicts:
+Libs: -L${libdir}  -lavutil -lm -latomic -pthread
+Libs.private: 
+Cflags: -I${includedir}

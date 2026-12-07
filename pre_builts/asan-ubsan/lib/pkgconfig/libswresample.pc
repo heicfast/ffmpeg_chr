@@ -1,0 +1,14 @@
+prefix=/__w/build/build/ffmpeg/../out/asan-ubsan
+exec_prefix=${prefix}
+libdir=/__w/build/build/ffmpeg/../out/asan-ubsan/lib
+includedir=/__w/build/build/ffmpeg/../out/asan-ubsan/include
+
+Name: libswresample
+Description: FFmpeg audio resampling library
+Version: 7.3.101
+Requires: libavutil >= 61.10.100
+Requires.private: 
+Conflicts:
+Libs: -L${libdir}  -lswresample -lm -latomic
+Libs.private: 
+Cflags: -I${includedir}

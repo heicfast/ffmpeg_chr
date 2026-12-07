@@ -67,3 +67,10 @@
 /*.targets
 /*.vcxproj*
 /*.xml
+
+# --- security-research additions (ffmpeg_chr) -------------------------------
+# pre_builts/ holds committed binaries on purpose: undo ffmpeg's global
+# *.a / *.pc ignores so git add / git status behave for the runtimes.
+!pre_builts/**
+# harness example build outputs
+/harness/build/

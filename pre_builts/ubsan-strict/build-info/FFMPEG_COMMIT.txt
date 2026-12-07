@@ -1,0 +1,5 @@
+6c7ee778ffcc6c587806677d7d6b7e1c901409d9
+ffmpeg-source-repo: https://chromium.googlesource.com/chromium/third_party/ffmpeg.git (chromium fork of ffmpeg)
+chromium-src: https://chromium.googlesource.com/chromium/src.git
+chromium-src-commit: 960a052bc4b1c99a6ebaf088e7d05b5d228a138a
+ffmpeg-release: 8.0.git
