@@ -143,8 +143,13 @@ chromium byte-for-config-byte.
 
 ## Integrity
 
-`SHA256SUMS.txt` next to this file holds the checksums of the original
-workflow artifacts and of every binary/library now in this directory.
+`SHA256SUMS.txt` in this directory holds the checksums of the original
+workflow artifacts (as provenance comments) and of every binary and library
+committed under `pre_builts/`. Verify a clone from the repository root:
+
+```bash
+sha256sum -c pre_builts/SHA256SUMS.txt
+```
 
 Alternate bulk downloads of the same bits (same workflow run):
 release: https://sendit.sh/7CalO/GiF9j.zip -

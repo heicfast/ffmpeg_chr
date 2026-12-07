@@ -1,13 +1,14 @@
 # ffmpeg_chr pre_builts integrity manifest
 # source run: https://github.com/heicfast/build/actions/runs/47816490718
 # ffmpeg revision: 6c7ee778ffcc6c587806677d7d6b7e1c901409d9
+# verify from the repository root:  sha256sum -c pre_builts/SHA256SUMS.txt
 
 # --- original workflow artifacts (sha256 as produced by the workflow) ---
-968b1a1db794ccd1490b84999a7752bdac843f712c3218bb6d83921efe0eb125  artifacts/ffmpeg-release-x64-linux.zip
-f4471199183ad3b95b79f66c3bd701843b0afa5759d165e567917ea05394b486  artifacts/ffmpeg-asan-ubsan-x64-linux.zip
-135d1141d6bd7cbfaba9fcffe0a6a74eb02ae016a0c1156465726fffbf72da32  artifacts/ffmpeg-ubsan-strict-x64-linux.zip
+# 968b1a1db794ccd1490b84999a7752bdac843f712c3218bb6d83921efe0eb125  artifacts/ffmpeg-release-x64-linux.zip (not committed; provenance only)
+# f4471199183ad3b95b79f66c3bd701843b0afa5759d165e567917ea05394b486  artifacts/ffmpeg-asan-ubsan-x64-linux.zip (not committed; provenance only)
+# 135d1141d6bd7cbfaba9fcffe0a6a74eb02ae016a0c1156465726fffbf72da32  artifacts/ffmpeg-ubsan-strict-x64-linux.zip (not committed; provenance only)
 
-# --- committed runtime files ---
+# --- committed runtime files (verify with: sha256sum -c pre_builts/SHA256SUMS.txt) ---
 23c9e5e7dba5cc28f246a8f2910331d00d4921eb0faafa5be04346fa7e737f3c  pre_builts/release/bin/ffmpeg
 199b5311d65c722ac911ffd4fded92807656ce957724a529f55fe43aa9b56eaa  pre_builts/release/bin/ffprobe
 0198fa0070cbf137dcccece822e67eb24d1bd31361e48b3b9fa9015e83a4e15b  pre_builts/release/lib/libavcodec.a
